@@ -5,6 +5,14 @@ const { MongoClient, ObjectId } = require('mongodb');
 
 const app = express();
 app.set('trust proxy', 1);   // necesario en Render para leer la IP real del cliente
+
+// Seguridad: si alguien entra por http:// (Render lo avisa con x-forwarded-proto), se redirige a https://
+app.use((req, res, next) => {
+  if (req.headers['x-forwarded-proto'] === 'http') return res.redirect(301, 'https://' + req.headers.host + req.originalUrl);
+  res.set({ 'Strict-Transport-Security': 'max-age=31536000', 'X-Content-Type-Options': 'nosniff',
+            'X-Frame-Options': 'SAMEORIGIN', 'Referrer-Policy': 'strict-origin-when-cross-origin' });
+  next();
+});
 app.use(express.json());
 app.use(express.static('public'));
 
@@ -27,7 +35,7 @@ const armar = b => ({
   descripcion: String(b.descripcion || '').trim(),
   precio: Number(b.precio),
   categoriaId: new ObjectId(b.categoriaId),   // referencia a categorias._id
-  imagen: String(b.imagen || '').trim(),      // URL de la foto
+  imagen: String(b.imagen || '').trim().replace(/^http:\/\//i, 'https://'),   // URL de la foto (siempre https)
   disponible: b.disponible !== false,
   ...(b.opciones !== undefined ? { opciones: lista(b.opciones) } : {}),   // opciones del plato (se editan en Atlas); si no vienen, no se tocan
   destacado: b.destacado === true            // banner de "plato destacado" (máximo 3)

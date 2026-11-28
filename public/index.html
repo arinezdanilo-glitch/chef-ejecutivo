@@ -119,7 +119,7 @@ function inicio() { $('bienvenida').hidden = false; $('menu').hidden = true; $('
 
 // Foto completa; si no hay foto o el enlace falla, muestra un ícono
 const foto = (p, clase) => `<div class="${clase} ${p.imagen ? '' : 'vacia'}">${p.imagen
-  ? `<img src="${esc(p.imagen)}" alt="" onerror="this.parentNode.classList.add('vacia');this.replaceWith('🍽')">` : '🍽'}</div>`;
+  ? `<img src="${esc(p.imagen.replace(/^http:\/\//i, 'https://'))}" alt="" onerror="this.parentNode.classList.add('vacia');this.replaceWith('🍽')">` : '🍽'}</div>`;
 
 async function cargar() {
   try {
