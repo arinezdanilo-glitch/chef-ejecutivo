@@ -103,13 +103,16 @@ app.post('/api/pedidos', limitar, wrap(async (req, res) => {
   const plato = await db.collection('platos').findOne({ _id: new ObjectId(b.platoId), activo: true, disponible: true });
   if (!plato) return res.status(400).json({ error: 'El plato no está disponible' });
   const mesa = String(b.mesa || '').trim().slice(0, 40);
+  const nota = String(b.nota || '').trim().slice(0, 200);
+  // Validación en el servidor: las especificaciones solo pueden llevar letras (sin números)
+  if (/[^\p{L}\s,.;:()¿?¡!-]/u.test(nota)) return res.status(400).json({ error: 'Las especificaciones solo pueden contener letras' });
   if (!mesa) return res.status(400).json({ error: 'Falta la mesa o el nombre' });
   const doc = {
     platoId: plato._id,                         // referencia a platos._id
     platoNombre: plato.nombre,                  // copia del nombre, por si el plato cambia después
     mesa,
     especificaciones: lista(b.especificaciones).map(e => e.slice(0, 80)).slice(0, 15),   // máximo 15 textos de 80 caracteres
-    nota: String(b.nota || '').trim().slice(0, 200),
+    nota,
     estado: 'pendiente', activo: true, fechaCreacion: new Date()
   };
   const r = await db.collection('pedidos').insertOne(doc);

@@ -164,15 +164,24 @@ function abrir(id) {
    <div class="mc"><div class="etq2">${esc(cat)}</div><h2 id="mTitulo">${esc(p.nombre)}</h2>
     <div class="precio">Bs. ${p.precio}${p.disponible ? '' : ' · Agotado'}</div>
     <p>${esc(p.descripcion) || 'Sin descripción.'}</p>
-    <textarea id="nota" rows="2" maxlength="200" placeholder="Especificaciones (ej.: sin cebolla, carne bien cocida)" aria-label="Especificaciones"></textarea>
+    <textarea id="nota" rows="2" maxlength="200" placeholder="Especificaciones (ej.: sin cebolla, carne bien cocida)" aria-label="Especificaciones" oninput="soloLetras(this)"></textarea>
     <input id="mesa" maxlength="40" placeholder="Tu mesa o nombre (ej.: Mesa 5)" ${p.disponible ? '' : 'disabled'}>
     <button class="copiar" id="btnEnviar" onclick="enviar('${p._id}')" ${p.disponible ? '' : 'disabled'}>Enviar pedido</button>
     <div id="msg" role="status"></div></div>`;
   $('modal').hidden = false; document.body.style.overflow = 'hidden'; $('ficha').scrollTop = 0;
 }
 
+// Especificaciones: solo letras (con tildes y ñ), espacios y signos simples (, . ; : ( ) - ¿ ? ¡ !). Sin números.
+const NO_LETRAS = /[^\p{L}\s,.;:()¿?¡!-]/u;
+function soloLetras(el) {
+  const limpio = el.value.replace(new RegExp(NO_LETRAS.source, 'gu'), '');
+  if (limpio !== el.value) { el.value = limpio; $('msg').textContent = 'En las especificaciones solo se permiten letras, sin números.'; }
+  else if ($('msg').textContent.startsWith('En las especificaciones')) $('msg').textContent = '';
+}
+
 async function enviar(id) {
   const mesa = $('mesa').value.trim();
+  if (NO_LETRAS.test($('nota').value)) { $('msg').textContent = 'En las especificaciones solo se permiten letras, sin números.'; return; }
   if (!mesa) { $('msg').textContent = 'Escribe tu mesa o nombre.'; return; }
   try {
     const r = await fetch('/api/pedidos', { method: 'POST', headers: { 'Content-Type': 'application/json' },
