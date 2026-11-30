@@ -58,7 +58,7 @@ const limitar = (req, res, next) => {
   lista.push(ahora); intentos.set(req.ip, lista); next();
 };
 
-// Panel del administrador (página aparte, sin enlaces desde el menú)
+// Panel del administrador
 app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'public', 'admin.html')));
 
 app.post('/api/login', soloAdmin, (req, res) => res.json({ ok: true }));
